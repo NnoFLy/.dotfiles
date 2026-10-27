@@ -15,8 +15,36 @@ setup_config() {
         return 1
     fi
 
+    dotfiles=$(cd -- "$dotfiles" && pwd -P) || return 1
+    local instructions="$HOME/.agents/AGENTS.md" shared_resolved
+    if [[ ! -f "$instructions" ]]; then
+        echo "Shared instructions not found: $instructions; restore the separate ~/.agents repository first" >&2
+        return 1
+    fi
+
+    shared_resolved=$(realpath -- "$instructions") || return 1
+    local destination resolved
+    for destination in "$HOME/.pi/agent/AGENTS.md" "$HOME/.codex/AGENTS.md"; do
+        if [[ -e "$destination" || -L "$destination" ]]; then
+            if [[ ! -L "$destination" ]]; then
+                echo "Refusing to replace operator-owned instructions: $destination" >&2
+                return 1
+            fi
+            resolved=$(realpath -m -- "$destination") || return 1
+            if [[ "$resolved" != "$shared_resolved" &&
+                  "$resolved" != "$dotfiles/pi/.pi/agent/AGENTS.md" &&
+                  "$resolved" != "$dotfiles/codex/.codex/AGENTS.md" ]]; then
+                echo "Refusing to replace an unrelated instruction link: $destination" >&2
+                return 1
+            fi
+        fi
+    done
+
     cd -- "$dotfiles" || return 1
-    stow --no-folding --restow --target="$HOME" bashrc tmux pi codex
+    stow --no-folding --restow --target="$HOME" bashrc tmux pi codex || return 1
+    mkdir -p -- "$HOME/.pi/agent" "$HOME/.codex" || return 1
+    ln -sfn -- ../../.agents/AGENTS.md "$HOME/.pi/agent/AGENTS.md" || return 1
+    ln -sfn -- ../.agents/AGENTS.md "$HOME/.codex/AGENTS.md"
 }
 
 install_emacs() {
