@@ -2,13 +2,11 @@
 
 ## Worktree workflow
 
-Run `./setup.sh config` from the dotfiles root to install these resources with the existing GNU Stow `pi` package:
+Restore the separate `~/.agents` repository first. It owns `~/.agents/AGENTS.md`, all personal skills under `~/.agents/skills/`, and their bundled references. Dotfiles no longer carries copies of those files.
 
-- `pi/.agents/skills/git-worktree/SKILL.md` → `~/.agents/skills/git-worktree/SKILL.md`
-- `pi/.agents/skills/implement-spec/` → `~/.agents/skills/implement-spec/`
-- `pi/.pi/agent/agents/lead.md` → `~/.pi/agent/agents/lead.md`
+Run `./setup.sh config` from the dotfiles root to install Pi configuration with GNU Stow and link both `~/.pi/agent/AGENTS.md` and `~/.codex/AGENTS.md` to the shared instructions. The `lead` definition remains in the Stow `pi` package at `pi/.pi/agent/agents/lead.md`, installed as `~/.pi/agent/agents/lead.md`.
 
-Pi discovers skills in `~/.agents/skills/`; the configured `pi-subagents` package discovers the user-level `lead` agent. Reload Pi after installation. Neither resource depends on a specific username or checkout path.
+Pi discovers `~/.agents/skills/` directly; the configured `pi-subagents` package discovers the user-level `lead` agent. Package-provided skills remain package-managed, and Codex system skills remain Codex-managed. Reload Pi after installation.
 
 Use a task worktree for feature implementation or substantial code changes, as well as explicit worktree requests and established worktree tasks. Small localized fixes, routine maintenance, and documentation-only changes stay in the current checkout unless a worktree is explicitly requested or already assigned. A standalone request to commit or push without worktree context must not load it, create a worktree, or prompt for Local merge / Create PR. Once a worktree task is active, every delegated assignment must carry the verified absolute skill path and require the child to read it before acting. Fresh workers do not automatically inherit global instructions or skill discovery.
 
@@ -16,9 +14,9 @@ Use `lead` only for explicitly authorized nested coordination. Its assignment mu
 
 Worktree checks require a separately installed, compatible upstream `heavy` executable supporting `--dir`, `--pool`, `--slots`, `--no-skip-ci`, and `--on-timeout fail`. Setup does not install it. The skill requires stopping heavy checks if it is missing; never bypass the queue. Resolve the queue under the operator's home once and pass the same absolute path to children.
 
-Existing regular files at these destinations will conflict with Stow. Compare and back them up, then move them aside only with the owner's approval before rerunning setup. Do not use `stow --adopt` or overwrite them automatically. This also applies to the previously hand-installed copies of these resources.
+Setup requires the shared instructions to exist. It accepts existing links to that file and migrates links to the former dotfiles instruction paths; unrelated links and regular instruction files are preserved as conflicts. Stow also preserves conflicts at its own resource destinations, such as `lead.md`. Compare and back up conflicts, then move them aside only with the owner's approval. Do not use `stow --adopt` or overwrite them automatically.
 
-To test fresh installation, repeated setup, conflict preservation, and the policy's activation/handoff wording without touching your real home:
+To test fresh installation, repeated setup, legacy instruction links, conflict preservation, and the `lead` handoff wording without touching your real home:
 
 ```sh
 node --test pi/tests/worktree-workflow.test.mjs
@@ -40,13 +38,13 @@ Use any supported root issue URL, or a number such as `#54` once its repository 
 
 Reinvoke with the same root to reconcile the checkpoint, actual Git state, native runs, and tracker receipts before resuming. Live/uncertain writers, unavailable device evidence, and failed feasibility or security gates remain blockers. The workflow never resets a dirty checkout or treats tracker closure alone as implementation evidence.
 
-At the end it asks Local merge or Create PR; neither implementation permission nor integration approval authorizes cleanup or parent closure. The skill's [checkpoint reference](.agents/skills/implement-spec/references/checkpoint.md) describes state ownership and recovery.
+At the end it asks Local merge or Create PR; neither implementation permission nor integration approval authorizes cleanup or parent closure. The separate `~/.agents/skills/implement-spec/references/checkpoint.md` reference describes state ownership and recovery.
 
 This adapts [Matt Pocock's implement-spec](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement-spec) to the local Pi/worktree policy. Creating or installing the skill does not execute the example issue.
 
 ## Manual commit and push
 
-The `commit` and `push` skills live in `.agents/skills/` in this Stow package and install under `~/.agents/skills/`. Both disable automatic model invocation. After installation and `/reload`, use:
+The `commit` and `push` skills live in the separate `~/.agents/skills/` repository. Both disable automatic model invocation. After restoring that repository and running `/reload`, use:
 
 ```text
 /skill:commit
