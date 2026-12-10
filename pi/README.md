@@ -8,7 +8,7 @@ Run `./setup.sh config` from the dotfiles root to install Pi configuration with 
 
 Pi discovers `~/.agents/skills/` directly; the configured `pi-subagents` package discovers the user-level `lead` agent. Package-provided skills remain package-managed, and Codex system skills remain Codex-managed. Reload Pi after installation.
 
-Use a task worktree for feature implementation or substantial code changes, as well as explicit worktree requests and established worktree tasks. Small localized fixes, routine maintenance, and documentation-only changes stay in the current checkout unless a worktree is explicitly requested or already assigned. A standalone request to commit or push without worktree context must not load it, create a worktree, or prompt for Local merge / Create PR. Once a worktree task is active, every delegated assignment must carry the verified absolute skill path and require the child to read it before acting. Fresh workers do not automatically inherit global instructions or skill discovery.
+Use the current checkout unless the operator explicitly requests a worktree, invokes `/skill:implement` or `/skill:implement-spec`, or continues an already-authorized worktree task. Task size does not authorize isolation. Standalone commit/push requests do not activate the worktree workflow. Coordinators read the complete shared worktree skill; non-delegating children read its `references/leaf.md` contract and receive verified ownership/isolation/permission context. Fresh workers do not automatically inherit global instructions or skill discovery.
 
 Use `lead` only for explicitly authorized nested coordination. Its assignment must authorize scout, worker, and reviewer children, bound their scope and worktree ownership, and prohibit further delegation. Main keeps final acceptance and publication authority. The agent's availability alone does not authorize spawning it or its children.
 
@@ -41,6 +41,27 @@ Reinvoke with the same root to reconcile the checkpoint, actual Git state, nativ
 At the end it asks Local merge or Create PR; neither implementation permission nor integration approval authorizes cleanup or parent closure. The separate `~/.agents/skills/implement-spec/references/checkpoint.md` reference describes state ownership and recovery.
 
 This adapts [Matt Pocock's implement-spec](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement-spec) to the local Pi/worktree policy. Creating or installing the skill does not execute the example issue.
+
+## Context and child capabilities
+
+`extensions/context-mode-codemode.ts` wraps the installed context-mode Pi extension without editing it. Its memory, extraction, resume, and shutdown hooks remain upstream-owned. Only `ctx_*` tool exposure changes: discover schemas and call them through codemode. The package's `extensions: []` filter prevents loading its original entry point a second time; package skills remain enabled. There is no duplicate context-mode MCP server entry.
+
+Scout, worker, and lead allowlist codemode plus `ctx_execute`, `ctx_execute_file`, `ctx_search`, and `ctx_index`, and explicitly load the wrapper through `subagentOnlyExtensions`. Reviewers keep their shell-free tool set and receive exact diff/source/check artifacts from the coordinator. Project MCP tools need explicit trusted project configuration and `mcp:server/tool` selections; project-reader's worker selects the three Svelte documentation/autofixer tools. Its project role override repeats the thinking/provider fields because a project role object replaces the user role override.
+
+Role thinking is scout low, routine worker/lead medium, reviewer high. Escalate difficult implementation per run. Model selection, compaction reserves, and fast-mode pricing remain unchanged. The local `~/.pi/agent/extensions/subagent/config.json` uses `checkpointBeforeDeadlineMs: 300000`; this is a best-effort five-minute checkpoint steer, not a replacement for native timeout or settlement evidence.
+
+The shared coordinator adapter is `~/.agents/references/implementation.md`. It preserves Matt's skills and adapts their orchestration/review steps rather than copying or patching them. New implement-spec checkpoints keep a small active envelope plus per-ticket/run/event artifacts; existing live checkpoints are not migrated. The read-only `~/.agents/scripts/implementation.py` provides `project`, `check`, `review`, and `usage` commands. Parse its JSON in a subprocess; keep full review diffs in private artifacts, not the prompt or codemode store.
+
+After changing these settings, restart Pi (a reload refreshes resources but a fresh session gives clean tool-declaration measurements). Verify role capabilities and run a small read-only worker check before a large implementation. Package upgrades require rerunning the wrapper tests and checking live tool availability. A missing provider is a blocker, not permission to install or change execution mode.
+
+Targeted checks:
+
+```sh
+python3 -B -m unittest discover -s "$HOME/.agents/tests" -p 'test_implementation.py'
+node --test pi/tests/context-mode-codemode.test.mjs pi/tests/worktree-workflow.test.mjs
+```
+
+For whole-suite runs, use the verified global heavy queue described in `AGENTS.md`. Compare elapsed time and uncached input/output per accepted ticket across parent and descendants; report cache reads separately. This configuration does not claim measured throughput improvements before a representative run.
 
 ## Manual commit and push
 

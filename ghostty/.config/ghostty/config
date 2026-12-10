@@ -29,10 +29,12 @@ keybind = ctrl+shift+r=unbind
 keybind = ctrl+shift+y=unbind
 keybind = ctrl+alt+l=unbind
 keybind = ctrl+tab=unbind
-# keybind = ctrl+tab=unbind
-# keybind = ctrl+shift+p=unbind
-# keybind = ctrl+shift+n=unbind
+keybind = ctrl+tab=unbind
+keybind = ctrl+shift+p=unbind
+keybind = ctrl+shift+n=unbind
 keybind = ctrl+alt+l=unbind
+keybind = ctrl+alt+k=unbind
+keybind = ctrl+alt+j=unbind
 
 keybind = ctrl+alt+h=goto_split:left
 keybind = ctrl+alt+j=goto_split:down
@@ -41,3 +43,4 @@ keybind = ctrl+alt+l=goto_split:right
 
 # theme = dark:IR Black,light:Night Owlish Light
 # theme = IR Black
+theme = noctalia

@@ -1,9 +1,9 @@
-model = "gpt-6.1-sol"
-model_reasoning_effort = "high"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 approvals_reviewer = "user"
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
-service_tier = "fast"
+service_tier = "default"
 [projects."/home/nnofly/Dropbox/Apps/remotely-save/notes"]
 trust_level = "trusted"
 
@@ -46,6 +46,9 @@ trust_level = "trusted"
 [projects."/home/nnofly/code/work/project-sell"]
 trust_level = "trusted"
 
+[projects."/home/nnofly/code/personal/Better-Launcher"]
+trust_level = "trusted"
+
 [tui]
 screen_reader_detection_done = true
 
@@ -72,3 +75,21 @@ trusted_hash = "sha256:dcd073abc6e3e746bf0e5efaef55490bd9203143b9b712d42ef761638
 
 [hooks.state."/home/nnofly/.codex/hooks.json:stop:0:0"]
 trusted_hash = "sha256:da361106627051d06338802b3c7825193bc24c6d429b5f4e6f15309493f4e8f7"
+
+[hooks.state."/home/nnofly/.codex/hooks.json:pre_tool_use:0:0"]
+trusted_hash = "sha256:0d297fa71a0a38386e08e0e3652438a88e4e0bed33277ea06937ecfda31566ef"
+
+[hooks.state."/home/nnofly/.codex/hooks.json:post_tool_use:0:0"]
+trusted_hash = "sha256:f79e2ab5538285a0a2ed9ae54172c1fcbaab4241e065f3bfe50d2adf17f96b63"
+
+[hooks.state."/home/nnofly/.codex/hooks.json:pre_compact:0:0"]
+trusted_hash = "sha256:74d1cacf79d194f5ebcb03c5259c4d735bf48693a8cb62b43a0dcb203f02837e"
+
+[hooks.state."/home/nnofly/.codex/hooks.json:session_start:1:0"]
+trusted_hash = "sha256:95e3b7312875c667756bc10f2670625a4fff562d8573e7e1f97c860e8efccf72"
+
+[hooks.state."/home/nnofly/.codex/hooks.json:user_prompt_submit:0:0"]
+trusted_hash = "sha256:02f94f79fc24322a5f37cef84778892c91c4ee1e11444c2e67619fc0286ceedc"
+
+[hooks.state."/home/nnofly/.codex/hooks.json:stop:1:0"]
+trusted_hash = "sha256:fc6461eb677418edfdd800b696aa7f3e408098ff8cd4e5a1ee0ab62be5d7dc90"

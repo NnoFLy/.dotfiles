@@ -22,7 +22,10 @@
   "packages": [
     "npm:pi-web-access",
     "npm:pi-simplify",
-    "npm:context-mode",
+    {
+      "source": "npm:context-mode",
+      "extensions": []
+    },
     "npm:@juicesharp/rpiv-ask-user-question",
     "npm:pi-subagents",
     "npm:@sreetej510/pi-usage",
@@ -42,6 +45,25 @@
   },
   "defaultProjectTrust": "ask",
   "subagents": {
-    "defaultModel": "gpt-6.1-sol"
+    "defaultModel": "gpt-6.1-sol",
+    "agentOverrides": {
+      "scout": {
+        "thinking": "low",
+        "tools": ["read", "grep", "find", "ls", "bash", "write", "contact_supervisor", "codemode", "ctx_execute", "ctx_execute_file", "ctx_search", "ctx_index"],
+        "subagentOnlyExtensions": ["~/.pi/agent/extensions/context-mode-codemode.ts"]
+      },
+      "worker": {
+        "thinking": "medium",
+        "tools": ["read", "grep", "find", "ls", "bash", "edit", "write", "contact_supervisor", "codemode", "ctx_execute", "ctx_execute_file", "ctx_search", "ctx_index"],
+        "subagentOnlyExtensions": ["~/.pi/agent/extensions/context-mode-codemode.ts"]
+      },
+      "reviewer": {
+        "thinking": "high"
+      },
+      "lead": {
+        "thinking": "medium",
+        "subagentOnlyExtensions": ["~/.pi/agent/extensions/context-mode-codemode.ts"]
+      }
+    }
   }
 }

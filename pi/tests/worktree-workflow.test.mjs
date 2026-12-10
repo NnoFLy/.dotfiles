@@ -141,7 +141,9 @@ test("lead retains scoped activation and forwards shared worktree policy to chil
 	const lead = readFileSync(join(repository, "pi", leadResource), "utf8");
 	assert.doesNotMatch(lead, /\/home\/nnofly\//);
 	assert.match(lead, /Ordinary Git work[^\n]*without worktree context[^\n]*does not activate/);
-	assert.match(lead, /require every child in that task to read the same file before acting/i);
+	assert.match(lead, /Coordinators read the full skill/);
+	assert.match(lead, /non-delegating leaves read its verified `references\/leaf\.md` execution contract before acting/);
+	assert.match(lead, /mode-aware settlement/);
 	assert.match(lead, /^allowedAgents: scout, worker, reviewer$/m);
 	assert.match(lead, /^maxSubagentDepth: 2$/m);
 });

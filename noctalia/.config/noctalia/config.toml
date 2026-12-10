@@ -1,0 +1,124 @@
+[accessibility]
+font_scale = 1.2000000104308128
+
+[audio]
+enable_overdrive = true
+
+[bar.default]
+background_opacity = 0.0
+capsule = true
+capsule_thickness = 0.8299999851733446
+center = [ "clock", "media", "notifications" ]
+compositor_blur = false
+end = [ "tray", "recorder", "network", "bluetooth", "volume", "brightness", "battery" ]
+layer = "auto"
+margin_ends = 0
+radius = 0
+shadow = false
+start = [ "workspaces", "cpu", "temp", "ram" ]
+thickness = 24
+
+[bluetooth]
+connection_notifications = true
+
+[desktop_widgets]
+enabled = false
+
+[dock]
+active_monitor_only = true
+enabled = true
+layer = "overlay"
+pinned = [ "zen", "neovide" ]
+reserve_space = false
+show_dots = true
+smart_auto_hide = true
+
+[hot_corners.top_left]
+action = "window_switcher"
+
+[lockscreen_widgets]
+enabled = false
+schema_version = 2
+widget_order = [ "lockscreen-login-box@eDP-1" ]
+
+    [lockscreen_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 960.0
+    cy = 898.0
+    output = "eDP-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+[notification]
+layer = "overlay"
+newest_on_edge = true
+
+[plugins]
+enabled = [ "noctalia/screen_recorder" ]
+
+[shell]
+font_family = "Maple Mono NF CN"
+show_close_buttons = false
+umbriel_audio_provider_enabled = true
+
+    [shell.launcher]
+    sort_by_usage = false
+
+[theme]
+source = "wallpaper"
+
+    [theme.templates]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "ghostty", "luciole", "qt", "umbriel" ]
+
+[wallpaper]
+directory = "/home/nnofly/.dotfiles/walls"
+
+    [wallpaper.default]
+    path = "/home/nnofly/.dotfiles/walls/pafosniy-kit.png"
+
+    [wallpaper.last]
+    path = "/home/nnofly/.dotfiles/walls/pafosniy-kit.png"
+
+    [wallpaper.monitors.eDP-1]
+    path = "/home/nnofly/.dotfiles/walls/pafosniy-kit.png"
+
+    [[wallpaper.favorite]]
+    path = "/home/nnofly/.dotfiles/walls/picture-summer.png"
+
+    [[wallpaper.favorite]]
+    palette_source = "wallpaper"
+    path = "/home/nnofly/.dotfiles/walls/pafosniy-kit.png"
+    theme_mode = "dark"
+    wallpaper_scheme = "m3-content"
+
+    [[wallpaper.favorite]]
+    path = "/home/nnofly/.dotfiles/walls/dream.jpg"
+
+[widget.recorder]
+type = "noctalia/screen_recorder:recorder"
