@@ -8,25 +8,78 @@ enable_overdrive = true
 background_opacity = 0.0
 capsule = true
 capsule_thickness = 0.8299999851733446
-center = [ "clock", "media", "notifications" ]
+center = [ "clock", "group:g3", "notifications" ]
 compositor_blur = false
-end = [ "tray", "recorder", "network", "bluetooth", "volume", "brightness", "battery" ]
+end = [ "keyboard_layout", "printer", "tray", "recorder", "group:g1", "group:g2", "battery" ]
 layer = "auto"
 margin_ends = 0
 radius = 0
 shadow = false
-start = [ "workspaces", "cpu", "temp", "ram" ]
+start = [ "workspaces", "cat", "temp", "ram", "current", "launcher" ]
 thickness = 24
+
+    [[bar.default.capsule_group]]
+    accordion = false
+    accordion_direction = "end"
+    border_width = 1.0
+    enabled = true
+    fill = "surface_container"
+    id = "g1"
+    members = [ "bluetooth", "network", "bar_2" ]
+    opacity = 1.0
+    padding = 6.0
+
+    [[bar.default.capsule_group]]
+    accordion = false
+    accordion_direction = "end"
+    border_width = 1.0
+    enabled = true
+    fill = "surface_container"
+    id = "g2"
+    members = [ "volume", "brightness" ]
+    opacity = 1.0
+    padding = 6.0
+
+    [[bar.default.capsule_group]]
+    accordion = false
+    accordion_direction = "end"
+    border_width = 1.0
+    enabled = true
+    fill = "surface_container"
+    id = "g3"
+    members = [ "media", "bar" ]
+    opacity = 1.0
+    padding = 6.0
+    widget_spacing = 12
 
 [bluetooth]
 connection_notifications = true
 
 [desktop_widgets]
 enabled = false
+schema_version = 2
+widget_order = [ "desktop-widget-0000000000000001" ]
+
+    [desktop_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [desktop_widgets.widget.desktop-widget-0000000000000001]
+    box_height = 0.0
+    box_width = 0.0
+    cx = 242.1381378173828
+    cy = 190.71466064453125
+    output = "eDP-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = -0.2617993950843811
+    type = "goatnath/spotify-lyrics:lyrics-desktop"
 
 [dock]
 active_monitor_only = true
-enabled = true
+background_opacity = 0.9999999776482582
+enabled = false
 layer = "overlay"
 pinned = [ "zen", "neovide" ]
 reserve_space = false
@@ -35,6 +88,11 @@ smart_auto_hide = true
 
 [hot_corners.top_left]
 action = "window_switcher"
+
+[location]
+custom_schedule = true
+sunrise = "07:30"
+sunset = "20:30"
 
 [lockscreen_widgets]
 enabled = false
@@ -75,50 +133,163 @@ widget_order = [ "lockscreen-login-box@eDP-1" ]
         show_unlock_hint = true
         show_weather = true
 
+[nightlight]
+enabled = true
+temperature_night = 3500
+
 [notification]
 layer = "overlay"
 newest_on_edge = true
 
+[plugin_settings."alitura/desktop-lyrics"]
+controls_position = "auto"
+display_mode = "line"
+overlay_enabled = true
+show_title = true
+text_align = "start"
+
+[plugin_settings."goatnath/spotify-lyrics"]
+lyrics-panel_open_near_click = true
+lyrics-panel_position = "center"
+
+[plugin_settings."noctalia/translator"]
+target_lang = "ru"
+
 [plugins]
-enabled = [ "noctalia/screen_recorder" ]
+enabled = [
+    "noctalia/screen_recorder",
+    "andrewdems/printers",
+    "rylos/tailnet",
+    "noctalia/lyrics",
+    "dotnetrob/cat",
+    "thaer99ob/default-apps",
+    "noctalia/translator"
+]
 
 [shell]
+button_borders = false
+card_borders = false
 font_family = "Maple Mono NF CN"
+input_borders = false
+popup_borders = false
+popup_shadows = false
 show_close_buttons = false
 umbriel_audio_provider_enabled = true
 
+    [shell.greeter_sync]
+    auto_sync = true
+
     [shell.launcher]
+    categories = false
+    category_icons_only = true
+    compact = true
+    layout = "simple"
     sort_by_usage = false
 
+    [shell.shadow]
+    direction = "center"
+
 [theme]
+builtin = "Ayu"
+mode = "auto"
 source = "wallpaper"
 
     [theme.templates]
     builtin_ids = [ "btop", "gtk3", "gtk4", "ghostty", "luciole", "qt", "umbriel" ]
+    community_ids = [ "codex", "zen-browser", "discord", "telegram", "steam", "fastfetch", "fzf" ]
 
 [wallpaper]
 directory = "/home/nnofly/.dotfiles/walls"
 
     [wallpaper.default]
-    path = "/home/nnofly/.dotfiles/walls/pafosniy-kit.png"
+    path = "/home/nnofly/.dotfiles/walls/wallhaven-w5mgxr.jpg"
 
     [wallpaper.last]
-    path = "/home/nnofly/.dotfiles/walls/pafosniy-kit.png"
+    path = "/home/nnofly/.dotfiles/walls/wallhaven-w5mgxr.jpg"
 
     [wallpaper.monitors.eDP-1]
-    path = "/home/nnofly/.dotfiles/walls/pafosniy-kit.png"
-
-    [[wallpaper.favorite]]
-    path = "/home/nnofly/.dotfiles/walls/picture-summer.png"
-
-    [[wallpaper.favorite]]
-    palette_source = "wallpaper"
-    path = "/home/nnofly/.dotfiles/walls/pafosniy-kit.png"
-    theme_mode = "dark"
-    wallpaper_scheme = "m3-content"
+    path = "/home/nnofly/.dotfiles/walls/wallhaven-w5mgxr.jpg"
 
     [[wallpaper.favorite]]
     path = "/home/nnofly/.dotfiles/walls/dream.jpg"
 
+    [[wallpaper.favorite]]
+    builtin_palette = "Ayu"
+    palette_source = "builtin"
+    path = "/home/nnofly/.dotfiles/walls/wallhaven-21y1ly.jpg"
+    theme_mode = "light"
+
+    [[wallpaper.favorite]]
+    palette_source = "wallpaper"
+    path = "/home/nnofly/.dotfiles/walls/wallhaven-w5mgxr.jpg"
+    theme_mode = "dark"
+    wallpaper_scheme = "m3-content"
+
+    [[wallpaper.favorite]]
+    builtin_palette = "Ayu"
+    palette_source = "builtin"
+    path = "/home/nnofly/.dotfiles/walls/picture-summer.png"
+    theme_mode = "dark"
+
+[widget.bar]
+auto_size = true
+display_mode = "lyrics"
+hide_when_idle = true
+hide_when_loading = true
+hide_when_no_lyrics = true
+max_width = 1000
+show_glyph = false
+type = "noctalia/lyrics:bar"
+
+[widget.bar_2]
+type = "rylos/tailnet:bar"
+
+[widget.battery]
+label_content = "time"
+
+[widget.bluetooth]
+hide_when_adapter_off = true
+peek = true
+show_label = true
+
+[widget.brightness]
+peek = true
+
+[widget.cat]
+poll_interval = 3
+show_cpu_percent = true
+type = "dotnetrob/cat:cat"
+
+[widget.current]
+enabled = false
+type = "thaer99ob/default-apps:current"
+
+[widget.media]
+hide_when_no_media = true
+max_length = 354
+min_length = 128
+peek = true
+show_progress = true
+title_scroll = "on_hover"
+
+[widget.network]
+peek = true
+show_vpn_label = true
+
+[widget.notifications]
+hide_when_no_unread = true
+
+[widget.printer]
+type = "andrewdems/printers:printer"
+
 [widget.recorder]
 type = "noctalia/screen_recorder:recorder"
+
+[widget.tray]
+hide_passive = false
+
+[widget.volume]
+hide_label_when_muted = true
+
+[widget.workspaces]
+hide_when_empty = true

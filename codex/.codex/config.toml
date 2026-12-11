@@ -4,6 +4,7 @@ approvals_reviewer = "user"
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
 service_tier = "default"
+plan_mode_reasoning_effort = "high"
 [projects."/home/nnofly/Dropbox/Apps/remotely-save/notes"]
 trust_level = "trusted"
 

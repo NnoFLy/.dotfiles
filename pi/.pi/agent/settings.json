@@ -1,11 +1,11 @@
 {
-  "lastChangelogVersion": "1.4.0",
+  "lastChangelogVersion": "1.9.1",
   "theme": "dark",
   "quietStartup": true,
   "collapseChangelog": true,
   "enableInstallTelemetry": false,
   "externalEditor": "emacsclient --reuse-frame --alternate-editor=emacs",
-  "defaultProvider": "openai-codex",
+  "defaultProvider": "openai",
   "compaction": {
     "enabled": true,
     "reserveTokens": 50000,
@@ -49,21 +49,61 @@
     "agentOverrides": {
       "scout": {
         "thinking": "low",
-        "tools": ["read", "grep", "find", "ls", "bash", "write", "contact_supervisor", "codemode", "ctx_execute", "ctx_execute_file", "ctx_search", "ctx_index"],
-        "subagentOnlyExtensions": ["~/.pi/agent/extensions/context-mode-codemode.ts"]
+        "tools": [
+          "read",
+          "grep",
+          "find",
+          "ls",
+          "bash",
+          "write",
+          "contact_supervisor",
+          "codemode",
+          "ctx_execute",
+          "ctx_execute_file",
+          "ctx_search",
+          "ctx_index"
+        ],
+        "subagentOnlyExtensions": [
+          "~/.pi/agent/extensions/context-mode-codemode.ts"
+        ]
       },
       "worker": {
         "thinking": "medium",
-        "tools": ["read", "grep", "find", "ls", "bash", "edit", "write", "contact_supervisor", "codemode", "ctx_execute", "ctx_execute_file", "ctx_search", "ctx_index"],
-        "subagentOnlyExtensions": ["~/.pi/agent/extensions/context-mode-codemode.ts"]
+        "tools": [
+          "read",
+          "grep",
+          "find",
+          "ls",
+          "bash",
+          "edit",
+          "write",
+          "contact_supervisor",
+          "codemode",
+          "ctx_execute",
+          "ctx_execute_file",
+          "ctx_search",
+          "ctx_index"
+        ],
+        "subagentOnlyExtensions": [
+          "~/.pi/agent/extensions/context-mode-codemode.ts"
+        ]
       },
       "reviewer": {
         "thinking": "high"
       },
       "lead": {
         "thinking": "medium",
-        "subagentOnlyExtensions": ["~/.pi/agent/extensions/context-mode-codemode.ts"]
+        "subagentOnlyExtensions": [
+          "~/.pi/agent/extensions/context-mode-codemode.ts"
+        ]
       }
     }
-  }
+  },
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"npm:@pi-plugins/fast-mode\",\"scope\":\"user\"}": "0.2.2"
+  },
+  "deviceId": "cf11d811-efa0-4faf-a9ab-28a3e214d84d",
+  "defaultModel": "gpt-6.2-sol"
 }

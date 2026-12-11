@@ -212,8 +212,8 @@ track_layout = "global"
 [keybinds]
 
 # Applications and session
-# "Mod+S" = "spawn noctalia msg panel-toggle launcher"
-"Alt+Space" = { action = "spawn vicinae toggle", repeat = false }
+"Alt+space" = "spawn noctalia msg panel-toggle launcher"
+# "Alt+Space" = { action = "spawn vicinae toggle", repeat = false }
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
 "Mod+Shift+Return" = { action = "spawn neovide", repeat = false }
 "Mod+E" = { action = "spawn luciole", repeat = false }
