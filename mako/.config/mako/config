@@ -1,0 +1,14 @@
+font=Maple Mono CN NF 12
+
+background-color=#000000
+text-color=#ffffff
+border-color=#ffffff
+
+border-size=1
+border-radius=0
+
+padding=12
+margin=8
+
+default-timeout=5000
+ignore-timeout=0

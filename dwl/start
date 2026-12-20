@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+
+dwl -s 'sh "$HOME/.dotfiles/dwl/autostart"'

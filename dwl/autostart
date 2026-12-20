@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+
+# Prevent dwl status output from blocking.
+exec </dev/null
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dwl"
+mkdir -p "$STATE_DIR"
+
+LOG="$STATE_DIR/autostart.log"
+pids=""
+
+# Start and track background processes.
+start() {
+    "$@" >>"$LOG" 2>&1 &
+    pids="$pids $!"
+}
+
+# Clean up children when dwl exits.
+stop() {
+    trap - TERM INT HUP
+
+    for pid in $pids; do
+        kill "$pid" 2>/dev/null || true
+    done
+
+    for pid in $pids; do
+        wait "$pid" 2>/dev/null || true
+    done
+
+    exit 0
+}
+
+trap stop TERM INT HUP
+
+# Wallpaper
+start swaybg \
+    -i "$HOME/current-wallpaper" \
+    -m fill
+
+# Status bar
+start waybar
+
+# Notifications
+start mako
+
+# Clipboard history: text
+start wl-paste \
+    --type text \
+    --watch cliphist store
+
+# Clipboard history: images
+start wl-paste \
+    --type image \
+    --watch cliphist store
+
+start swayidle -w \
+    timeout 300 'swaylock -f -c 000000' \
+    before-sleep 'swaylock -f -c 000000'
+
+start sway-audio-idle-inhibit
+
+start wlsunset -t 3500 -T 6500 -s 21:00 -S 07:00
+
+start easyeffects
+start incy
+
+# Wait for dwl to terminate the session.
+wait

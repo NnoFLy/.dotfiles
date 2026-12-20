@@ -1,0 +1,139 @@
+
+{
+    "layer": "top",
+    "position": "top",
+    "height": "auto",
+    "margin-top": 0,
+    "margin-left": 0,
+    "margin-right": 0,
+    "spacing": 6,
+
+    "modules-left": [
+        "cpu",
+        "memory",
+        "temperature",
+    ],
+
+    "modules-center": [
+        "custom/weather",
+        "clock",
+        "custom/wallpaper",
+    ],
+
+    "modules-right": [
+        "tray",
+        "bluetooth",
+        "network",
+        "pulseaudio",
+        "backlight",
+        "battery",
+    ],
+
+    "custom/weather": {
+        "exec": "curl -fsS 'https://wttr.in/Tuapse?format=%c+%t' || echo 'Weather unavailable'",
+        "interval": 1800,
+        "format": "󰖐 {}",
+        "tooltip": false
+    },
+
+    "clock": {
+        "format": "󰥔 {:%H:%M %a %d %b}",
+        "tooltip": true,
+        "format-alt": "{:%A, %d %B %Y}"
+    },
+
+    "cpu": {
+        "format": "󰍛 {usage}%",
+        "interval": 3,
+        "tooltip": true
+    },
+
+    "memory": {
+        "format": "󰘚 {used:0.1f}G",
+        "interval": 5,
+        "tooltip": true
+    },
+
+    "temperature": {
+        "format": "󰔏 {temperatureC}°C",
+        "critical-threshold": 80,
+        "format-critical": "󰸁 {temperatureC}°C",
+        "tooltip": true
+    },
+
+    "network": {
+        "format-wifi": "󰖩 {essid}",
+        "format-ethernet": "󰈀 {ifname}",
+        "format-disconnected": "󰖪 Offline",
+        "format-disabled": "󰖪 Disabled",
+
+        "tooltip-format-wifi": "{essid}\nSignal: {signalStrength}%\nIP: {ipaddr}",
+        "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
+        "tooltip-format-disconnected": "Not connected",
+
+        "interval": 5,
+
+        "on-click": "ghostty -e nmtui",
+        "on-click-right": "nm-connection-editor"
+    },
+
+    "bluetooth": {
+        "format": "󰂯 {status}",
+        "format-disabled": "󰂲 Off",
+        "format-off": "󰂲 Off",
+        "format-on": "󰂯 On",
+        "format-connected": "{num_connections} 󰂱 {device_battery_percentage}%",
+        "format-no-controller": "󰂲 N/A",
+
+        "tooltip-format": "{controller_alias}\n{num_connections} connected\n{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "tooltip-format-enumerate-connected-battery": "{device_alias}: {device_battery_percentage}%",
+
+        "on-click": "blueman-manager",
+        "on-click-right": "ghostty -e bluetoothctl"
+    },
+
+    "pulseaudio": {
+        "format": "󰕾 {volume}%",
+        "format-muted": "󰖁 Muted",
+        "scroll-step": 1,
+        "tooltip": true
+    },
+
+    "backlight": {
+        "format": "󰃠 {percent}%",
+        "format-icons": [
+            "󰃞",
+            "󰃟",
+            "󰃠"
+        ],
+        "scroll-step": 1,
+        "tooltip": true,
+        "on-scroll-up": "brightnessctl set +200",
+        "on-scroll-down": "brightnessctl set 200-"
+    },
+
+    "tray": {
+        "icon-size": 15,
+        "spacing": 8
+    },
+
+    "battery": {
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "󰚥 {capacity}%",
+        "format-icons": [
+            "󰁺", "󰁻", "󰁼", "󰁽",
+            "󰁾", "󰁿", "󰂀", "󰂁",
+            "󰂂", "󰁹"
+        ],
+        "tooltip": true
+    },
+
+    "custom/wallpaper": {
+        "format": "󰸉 ",
+        "tooltip": "Choose wallpaper",
+        "on-click": "$HOME/.dotfiles/dwl/wall-pick-ui.sh"
+    },
+}
+
