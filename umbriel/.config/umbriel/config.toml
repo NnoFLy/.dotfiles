@@ -217,8 +217,8 @@ track_layout = "global"
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
 "Mod+Shift+Return" = { action = "spawn neovide", repeat = false }
 "Mod+E" = { action = "spawn luciole", repeat = false }
-"Mod+W" = { action = "window-close", repeat = false }
 "Ctrl+Shift+Escape" = { action = "spawn ghostty -e btop", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
@@ -242,9 +242,8 @@ track_layout = "global"
 "Mod+Space" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
 
 # Screenshots
-"Mod+Ctrl+S" = "spawn noctalia msg screenshot-region"
+"Mod+S" = "spawn noctalia msg screenshot-region"
 "Mod+Shift+S" = "spawn noctalia msg screenshot-fullscreen"
-"Mod+Shift+Ctrl+S" = "spawn noctalia msg screenshot-annotate"
 
 # Clipboard manager
 "Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard" }
@@ -253,12 +252,13 @@ track_layout = "global"
 "Mod+Shift+C" = { action = "spawn noctalia msg color-pick" }
 
 # Control Center
-"Mod+S" = { action = "spawn noctalia msg panel-toggle control-center" }
+"Mod+Tab" = { action = "spawn noctalia msg panel-toggle control-center" }
 
 # Control Center tabs
 "Mod+Shift+M" = { action = "spawn noctalia msg panel-toggle control-center media" }
 "Mod+Shift+N" = { action = "spawn noctalia msg panel-toggle control-center notifications" }
 "Mod+Shift+W" = { action = "spawn noctalia msg panel-toggle control-center network" }
+"Mod+Shift+B" = { action = "spawn noctalia msg panel-toggle control-center bluetooth" }
 
 # Window switcher
 "Alt+Tab" = { action = "spawn noctalia msg window-switcher hold" }
@@ -369,7 +369,7 @@ track_layout = "global"
 [layout]
 # mode = "scrolling" # "scrolling", "dwindle", "master", or "stacking".
 extent_presets = [0.333, 0.5, 0.667]
-gap = 4
+gap = 8
 
 # What a tiled or stacking window's own maximize button does: "column" uses
 # normal layout maximize; "edges" fills the usable area without struts, gaps,
@@ -392,7 +392,7 @@ default_extent_fraction = 0.5
 [appearance]
 border_width = 0
 outer_border_width = 0
-corner_radius = 8
+corner_radius = 12
 
 # A tab group shows one window at a time below a bar of titles, and stacks and
 # resizes like any row of its column. Mod+W tabs the focused window with the
@@ -455,6 +455,18 @@ default_floating_size_px = { width = 800, height = 600 }
 match.app_id = "^dev.noctalia.UmbrielShortcuts$"
 default_floating = true
 default_floating_size_px = { width = 940, height = 640 }
+
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.]luciole$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^neovide$"
+default_maximize = true
+
+[[window_rule]]
+match.app_id = "^com[.]mitchellh[.]ghostty$"
+default_floating = true
 
 [[window_rule]]
 match.title = "^(Picture-in-Picture|Picture in picture)$"
@@ -642,5 +654,3 @@ action = "overview-open"
 # [[layer_rule]]
 # match.namespace = "^noctalia-notification$"
 # block_capture = true
-
-

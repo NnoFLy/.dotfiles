@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 const extensionUrl = new URL("../.pi/agent/extensions/emacs-eat-editor.ts", import.meta.url);
 
-test("keeps C-p/C-n as text movement", async () => {
+test("recognizes legacy C-p/C-n input", async () => {
 	const source = await readFile(extensionUrl, "utf8");
 	assert.ok(source.includes('case "\\x10":'));
 	assert.ok(source.includes('case "\\x0e":'));
@@ -17,12 +17,6 @@ test("keeps M-p/M-n as history movement", async () => {
 	assert.ok(source.includes('case "\\x1bn":'));
 	assert.ok(source.includes('return "history-previous"'));
 	assert.ok(source.includes('return "history-next"'));
-});
-
-test("leaves arrow keys to Pi's native editor", async () => {
-	const source = await readFile(extensionUrl, "utf8");
-	assert.ok(source.includes("Up/down deliberately fall through to Pi"));
-	assert.ok(source.includes("super.handleInput(data)"));
 });
 
 test("resolves Pi actions behind the C-x prefix", async () => {
@@ -80,4 +74,8 @@ test("declares the Emacs aliases in Pi's keybinding registry", async () => {
 	assert.deepEqual(keybindings["tui.editor.yankPop"], ["alt+y"]);
 	assert.deepEqual(keybindings["tui.select.up"], ["up", "ctrl+p"]);
 	assert.deepEqual(keybindings["tui.select.down"], ["down", "ctrl+n"]);
+	assert.deepEqual(keybindings["app.session.togglePath"], ["alt+p"]);
+	assert.deepEqual(keybindings["app.session.toggleNamedFilter"], ["alt+n"]);
+	assert.deepEqual(keybindings["tui.input.newLine"], ["shift+enter", "alt+enter", "ctrl+j"]);
+	assert.deepEqual(keybindings["app.message.followUp"], ["ctrl+q"]);
 });

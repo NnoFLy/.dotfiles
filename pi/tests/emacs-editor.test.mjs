@@ -244,6 +244,56 @@ test("history recall restores archived branches, queues immediate undo, and pres
 	draft.dispose();
 });
 
+test("modified Enter and C-j insert undoable newlines without submitting or queuing", () => {
+	for (const key of ["\x1b[13;2u", "\x1b[13;3u", "\x1b\r", "\x0a"]) {
+		const e = editor();
+		e.onSubmit = () => assert.fail("newline submitted the prompt");
+		e.onAction("app.message.followUp", () => assert.fail("newline queued the prompt"));
+		type(e, "first");
+		e.handleInput(key);
+		assert.equal(e.getText(), "first\n", JSON.stringify(key));
+		prefix(e, "u");
+		assert.equal(e.getText(), "first");
+		e.dispose();
+	}
+});
+
+test("arrows retain Pi history behavior; C-p/C-n only move in the composer", () => {
+	const e = editor({ initialHistory: ["local"], sharedHistory: ["from another chat"] });
+	e.handleInput("\x10");
+	e.handleInput("\x0e");
+	assert.equal(e.getText(), "");
+	e.handleInput("\x1b[A");
+	assert.equal(e.getText(), "local");
+	e.handleInput("\x1b[A");
+	assert.equal(e.getText(), "from another chat");
+	e.handleInput("\x1b[B");
+	assert.equal(e.getText(), "local");
+	e.handleInput("\x1b[B");
+	assert.equal(e.getText(), "");
+	e.dispose();
+});
+
+test("shared prompts with equal text never load the current chat's undo tree", async () => {
+	const lookups = [];
+	const e = editor({
+		initialHistory: [],
+		sharedHistory: ["same text"],
+		loadArchive: async (text, occurrence) => { lookups.push([text, occurrence]); },
+	});
+	e.recordInputHistory("same text");
+	e.setText("draft");
+	e.handleInput("\x1bp");
+	await new Promise((resolve) => setImmediate(resolve));
+	e.handleInput("\x1bp");
+	assert.equal(e.getText(), "same text");
+	assert.deepEqual(lookups, [["same text", 0]]);
+	e.handleInput("\x1bn");
+	e.handleInput("\x1bn");
+	assert.equal(e.getText(), "draft");
+	e.dispose();
+});
+
 for (const mode of ["idle", "streaming"]) {
 	test(`${mode} follow-up shortcuts archive the prompt and begin a separate draft`, () => {
 		const archives = [];
@@ -268,7 +318,7 @@ for (const mode of ["idle", "streaming"]) {
 			}
 		});
 		type(e, "queued prompt");
-		e.handleInput("\x1b\r");
+		e.handleInput("\x11");
 		assert.equal(archives.length, 1);
 		assert.equal(archives[0].text, "queued prompt");
 		assert.deepEqual(historyIds, ["prompt-id"]);
@@ -433,14 +483,14 @@ test("programmatic edits during recall preserve queued typing and cannot be over
 	e.dispose();
 });
 
-async function deliveryHarness() {
+async function deliveryHarness(persisted = false) {
 	const { SessionManager } = await jiti.import(
 		join(modules, "@earendil-works/pi-coding-agent/dist/core/session-manager.js"),
 	);
 	const root = await mkdtemp(join(tmpdir(), "pi-emacs-delivery-"));
 	const previous = process.env.PI_CODING_AGENT_DIR;
 	process.env.PI_CODING_AGENT_DIR = root;
-	const session = SessionManager.inMemory(root);
+	const session = persisted ? SessionManager.create(root) : SessionManager.inMemory(root);
 	const events = new Map();
 	const notices = [];
 	let current;
@@ -476,8 +526,10 @@ async function deliveryHarness() {
 			return current;
 		},
 		shutdown,
-		restart: async () => {
+		newSavedSession: () => SessionManager.create(join(root, "other-project")),
+		restart: async (next = ctx.sessionManager) => {
 			await shutdown();
+			ctx.sessionManager = next;
 			current = undefined;
 			await events.get("session_start")({ reason: "reload" }, ctx);
 		},
@@ -489,6 +541,27 @@ async function deliveryHarness() {
 		},
 	};
 }
+
+test("a new saved chat recalls raw prompts from another project without its undo trees", async () => {
+	const h = await deliveryHarness(true);
+	try {
+		h.editor.setText("previous chat's private undo state");
+		h.editor.setText("raw prompt from another chat");
+		h.editor.handleInput("\r");
+		h.session.appendMessage({ role: "user", content: "transformed for the model", timestamp: 1 });
+		await h.events.get("context")({ messages: [] }, h.ctx);
+		await h.restart(h.newSavedSession());
+		h.editor.setText("new unsent draft");
+		h.editor.handleInput("\x1bp");
+		assert.equal(h.editor.getText(), "raw prompt from another chat");
+		prefix(h.editor, "u");
+		assert.equal(h.editor.getText(), "raw prompt from another chat");
+		h.editor.handleInput("\x1bn");
+		assert.equal(h.editor.getText(), "new unsent draft");
+	} finally {
+		await h.close();
+	}
+});
 
 test("live delivery checkpoints preserve raw template, skill and transformed inputs through reload", async () => {
 	const h = await deliveryHarness();
@@ -683,7 +756,7 @@ test("session shutdown/restart restores the draft tree after Pi's initial text c
 	let current;
 	const ctx = {
 		mode: "tui",
-		sessionManager: { getSessionId: () => "session-one", getEntries: () => [] },
+		sessionManager: { getSessionId: () => "session-one", getEntries: () => [], isPersisted: () => false },
 		ui: {
 			getEditorText: () => current?.getText() ?? "",
 			setEditorComponent: (factory) => {

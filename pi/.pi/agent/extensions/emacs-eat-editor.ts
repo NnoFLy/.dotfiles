@@ -225,6 +225,8 @@ type EmacsEditorOptions = {
 	initialTree?: UndoTreeData;
 	/** Oldest-first durable recall; Pi's context-rendering replay must not re-add it. */
 	initialHistory?: readonly string[];
+	/** Oldest-first prompts from other chats; never resolve these against local undo archives. */
+	sharedHistory?: readonly string[];
 	onTreeChange?: (tree: UndoTreeData) => void;
 	onArchive?: (text: string, tree: UndoTreeData) => string | void;
 	onHistoryEntry?: (archiveId: string) => void;
@@ -243,6 +245,7 @@ export class EmacsEatEditor extends CustomEditor {
 	private navigating = false;
 	private disposed = false;
 	private browsingDraft: UndoTreeData | undefined;
+	private sharedHistoryCount = 0;
 	private browsedTrees = new Map<number, UndoTreeData>();
 	private recallLoading = false;
 	private recallGeneration = 0;
@@ -263,13 +266,18 @@ export class EmacsEatEditor extends CustomEditor {
 		this.editorKeybindings = keybindings;
 		if (!this.isPiCompatible()) return;
 		this.tree = new UndoTree(this.snapshot(), options.initialTree);
-		if (options.initialHistory) {
-			const history: string[] = [];
-			for (const text of options.initialHistory) {
-				const trimmed = text.trim();
-				if (trimmed && history[history.length - 1] !== trimmed) history.push(trimmed);
-			}
-			this.internals().history = history.reverse();
+		if (options.initialHistory || options.sharedHistory) {
+			const newestFirst = (prompts: readonly string[] = []) => {
+				const history: string[] = [];
+				for (const text of prompts) {
+					const trimmed = text.trim();
+					if (trimmed && history[history.length - 1] !== trimmed) history.push(trimmed);
+				}
+				return history.reverse();
+			};
+			const shared = newestFirst(options.sharedHistory);
+			this.sharedHistoryCount = shared.length;
+			this.internals().history = newestFirst(options.initialHistory).concat(shared);
 		}
 		this.installHistoryAdapter();
 		if (options.initialTree) this.applySnapshot(this.tree.snapshot);
@@ -332,7 +340,7 @@ export class EmacsEatEditor extends CustomEditor {
 		// Deliberately no native 100-prompt cap.
 
 		if (this.followUpSubmission?.text === trimmed && !this.followUpSubmission.archived) {
-			// Streaming/compaction add history before clearing; idle Alt-Enter
+			// Streaming/compaction add history before clearing; idle follow-up
 			// clears before onSubmit adds history. Both bind the same archive ID.
 			this.followUpSubmission.historyAdded = true;
 		} else {
@@ -344,7 +352,8 @@ export class EmacsEatEditor extends CustomEditor {
 	recordInputHistory(text: string): void {
 		const trimmed = text.trim();
 		const editor = this.internals();
-		if (!trimmed || editor.history[0] === trimmed) return;
+		const hasLocalHistory = editor.history.length > this.sharedHistoryCount;
+		if (!trimmed || (hasLocalHistory && editor.history[0] === trimmed)) return;
 		editor.history.unshift(trimmed);
 		if (editor.historyIndex >= 0) {
 			editor.historyIndex++;
@@ -470,8 +479,7 @@ export class EmacsEatEditor extends CustomEditor {
 			return;
 		}
 
-		// C-p/C-n are text movement only. Completion menus still use them as
-		// their vertical selection aliases, matching normal Emacs minibuffers.
+		// C-p/C-n are text movement only, or selection keys in completion menus.
 		if (this.isShowingAutocomplete() && (ctrlP || ctrlN)) {
 			super.handleInput(ctrlP ? "\x1b[A" : "\x1b[B");
 			return;
@@ -506,8 +514,7 @@ export class EmacsEatEditor extends CustomEditor {
 			return;
 		}
 
-		// Up/down deliberately fall through to Pi. Its native behavior moves
-		// through text and only browses history at the appropriate boundary.
+		// Up/down retain Pi's native text movement and boundary recall.
 		super.handleInput(data);
 	}
 
@@ -629,12 +636,13 @@ export class EmacsEatEditor extends CustomEditor {
 			this.options.onTreeChange?.(this.tree.export());
 			return;
 		}
-		const text = editor.history[after];
-		const occurrence = editor.history.slice(0, after).filter((entry) => entry === text).length;
-		if (after === -1 || !this.options.loadArchive) {
+		const isLocal = after >= 0 && after < editor.history.length - this.sharedHistoryCount;
+		if (!isLocal || !this.options.loadArchive) {
 			this.options.onTreeChange?.(this.tree.export());
 			return;
 		}
+		const text = editor.history[after];
+		const occurrence = editor.history.slice(0, after).filter((entry) => entry === text).length;
 		const generation = ++this.recallGeneration;
 		this.recallLoading = true;
 		// Queue input while reading so an immediate undo cannot race the restored tree.
@@ -758,7 +766,8 @@ function sessionPrompts(ctx: ExtensionContext): SessionPrompt[] {
 							)
 							.join("\n")
 					: "";
-		return [{ id: entry.id, text }];
+		const timestamp = Date.parse(entry.timestamp);
+		return [{ id: entry.id, text, timestamp: Number.isFinite(timestamp) ? timestamp : undefined }];
 	});
 }
 
@@ -840,6 +849,9 @@ export default function (pi: ExtensionAPI) {
 		// getEntries includes original messages on every conversation branch,
 		// including those no longer present in the compacted model context.
 		sessionStorage.recoverHistory(sessionPrompts(ctx));
+		const sharedHistory = ctx.sessionManager.isPersisted()
+			? await sessionStorage.sharedHistory(join(getAgentDir(), "sessions"), ctx.sessionManager.getCustomSessionDir())
+			: [];
 		const liveText = ctx.ui.getEditorText();
 		const initialTree =
 			saved && (!liveText || liveText === saved.nodes[saved.current].snapshot.state.lines.join("\n"))
@@ -851,6 +863,7 @@ export default function (pi: ExtensionAPI) {
 			const candidate = new EmacsEatEditor(tui, theme, keybindings, {
 				initialTree,
 				initialHistory: sessionStorage.history(),
+				sharedHistory,
 				onTreeChange: (tree) => sessionStorage.saveDraft(tree),
 				onArchive: (text, tree) => sessionStorage.archive(text, tree),
 				onHistoryEntry: (id) => sessionStorage.markHistory(id),

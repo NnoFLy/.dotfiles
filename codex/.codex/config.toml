@@ -52,6 +52,10 @@ trust_level = "trusted"
 
 [tui]
 screen_reader_detection_done = true
+show_tooltips = false
+status_line_use_colors = true
+status_line = ["model-with-reasoning", "current-dir", "thread-name"]
+session_picker_view = "dense"
 
 [tui.model_availability_nux]
 "gpt-5.5" = 4
@@ -62,6 +66,8 @@ gpt-6-astra = 4
 [features]
 hooks = true
 prevent_idle_sleep = true
+network_proxy = true
+respect_system_proxy = true
 
 [mcp_servers.context-mode]
 command = "/home/nnofly/.pi/agent/npm/node_modules/.bin/context-mode"
@@ -94,3 +100,7 @@ trusted_hash = "sha256:02f94f79fc24322a5f37cef84778892c91c4ee1e11444c2e67619fc02
 
 [hooks.state."/home/nnofly/.codex/hooks.json:stop:1:0"]
 trusted_hash = "sha256:fc6461eb677418edfdd800b696aa7f3e408098ff8cd4e5a1ee0ab62be5d7dc90"
+
+[hooks.state."/<session-flags>/config.toml:session_start:0:0"]
+trusted_hash = "sha256:eb8e61ab3fe3cb9a537452b8ff250f0c9ef264c9c0b79ec88cbb7d42a377f4fc"
+enabled = true

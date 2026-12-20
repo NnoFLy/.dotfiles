@@ -8,14 +8,14 @@ enable_overdrive = true
 background_opacity = 0.0
 capsule = true
 capsule_thickness = 0.8299999851733446
-center = [ "clock", "group:g3", "notifications" ]
+center = [ "weather", "group:g6", "group:g3", "notifications" ]
 compositor_blur = false
-end = [ "keyboard_layout", "printer", "tray", "recorder", "group:g1", "group:g2", "battery" ]
+end = [ "printer", "keyboard_layout", "tray", "group:g4", "group:g2", "battery" ]
 layer = "auto"
 margin_ends = 0
 radius = 0
 shadow = false
-start = [ "workspaces", "cat", "temp", "ram", "current", "launcher" ]
+start = [ "workspaces", "group:g5", "current", "bar_3" ]
 thickness = 24
 
     [[bar.default.capsule_group]]
@@ -24,19 +24,8 @@ thickness = 24
     border_width = 1.0
     enabled = true
     fill = "surface_container"
-    id = "g1"
-    members = [ "bluetooth", "network", "bar_2" ]
-    opacity = 1.0
-    padding = 6.0
-
-    [[bar.default.capsule_group]]
-    accordion = false
-    accordion_direction = "end"
-    border_width = 1.0
-    enabled = true
-    fill = "surface_container"
     id = "g2"
-    members = [ "volume", "brightness" ]
+    members = [ "bar_2", "bluetooth", "network", "volume", "brightness" ]
     opacity = 1.0
     padding = 6.0
 
@@ -52,8 +41,49 @@ thickness = 24
     padding = 6.0
     widget_spacing = 12
 
+    [[bar.default.capsule_group]]
+    accordion = false
+    accordion_direction = "end"
+    border_width = 1.0
+    enabled = true
+    fill = "surface_container"
+    id = "g4"
+    members = [ "ocr", "recorder", "screenshot" ]
+    opacity = 1.0
+    padding = 6.0
+
+    [[bar.default.capsule_group]]
+    accordion = false
+    accordion_direction = "end"
+    border_width = 1.0
+    enabled = true
+    fill = "surface_container"
+    id = "g5"
+    members = [ "cat", "temp", "ram" ]
+    opacity = 1.0
+    padding = 6.0
+
+    [[bar.default.capsule_group]]
+    accordion = false
+    accordion_direction = "end"
+    border_width = 1.0
+    enabled = true
+    fill = "surface_container"
+    id = "g6"
+    members = [ "clock", "date" ]
+    opacity = 1.0
+    padding = 6.0
+
+[battery.device."/org/freedesktop/UPower/devices/headset_dev_2C_BE_EB_E6_7D_75"]
+warning_threshold = 20
+
 [bluetooth]
 connection_notifications = true
+
+[calendar]
+
+[control_center.calendar]
+show_events_card = false
 
 [desktop_widgets]
 enabled = false
@@ -89,15 +119,47 @@ smart_auto_hide = true
 [hot_corners.top_left]
 action = "window_switcher"
 
+[idle]
+behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = true
+    timeout = 600.0
+
+    [idle.behavior.lock-and-suspend]
+    action = "lock_and_suspend"
+    enabled = true
+    timeout = 900.0
+
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 660.0
+
+[keybinds]
+copy = [ "Ctrl+c", "Alt+w" ]
+down = [ "Down", "Ctrl+j", "Ctrl+n" ]
+left = [ "Left", "Ctrl+h" ]
+right = [ "Right", "Ctrl+l" ]
+select_all = [ "Ctrl+a", "Ctrl+slash" ]
+up = [ "Up", "Ctrl+k", "Ctrl+p" ]
+
 [location]
+address = "Tuapse"
 custom_schedule = true
 sunrise = "07:30"
 sunset = "20:30"
 
+[lockscreen]
+blur_intensity = 0.29999999329447746
+tint_intensity = 0.0
+transition_duration = 1000
+
 [lockscreen_widgets]
 enabled = false
 schema_version = 2
-widget_order = [ "lockscreen-login-box@eDP-1" ]
+widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-widget-0000000000000001", "lockscreen-widget-0000000000000002" ]
 
     [lockscreen_widgets.grid]
     cell_size = 16
@@ -133,13 +195,44 @@ widget_order = [ "lockscreen-login-box@eDP-1" ]
         show_unlock_hint = true
         show_weather = true
 
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000001]
+    box_height = 0.0
+    box_width = 0.0
+    cx = 1712.0
+    cy = 876.0
+    output = "eDP-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "fancy_audio_visualizer"
+
+        [lockscreen_widgets.widget.lockscreen-widget-0000000000000001.settings]
+        background = false
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
+    box_height = 0.0
+    box_width = 0.0
+    cx = 352.0
+    cy = 236.0
+    output = "eDP-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "calendar"
+
 [nightlight]
 enabled = true
-temperature_night = 3500
+temperature_night = 2500
 
 [notification]
 layer = "overlay"
 newest_on_edge = true
+position = "bottom_right"
+
+[osd]
+background_opacity = 0.7699999827891588
+position = "bottom_center"
+position_vertical = "bottom_center"
 
 [plugin_settings."alitura/desktop-lyrics"]
 controls_position = "auto"
@@ -148,9 +241,18 @@ overlay_enabled = true
 show_title = true
 text_align = "start"
 
+[plugin_settings."dotnetrob/cat"]
+panel_placement = "floating"
+
+[plugin_settings."fel/ocr"]
+languages = "eng+rus"
+
 [plugin_settings."goatnath/spotify-lyrics"]
 lyrics-panel_open_near_click = true
 lyrics-panel_position = "center"
+
+[plugin_settings."icefish/phone-connect"]
+details_placement = "floating"
 
 [plugin_settings."noctalia/translator"]
 target_lang = "ru"
@@ -163,21 +265,25 @@ enabled = [
     "noctalia/lyrics",
     "dotnetrob/cat",
     "thaer99ob/default-apps",
-    "noctalia/translator"
+    "noctalia/translator",
+    "fel/ocr",
+    "icefish/phone-connect"
 ]
 
 [shell]
+avatar_path = "/home/nnofly/.dotfiles/walls/girl.jpg"
 button_borders = false
 card_borders = false
 font_family = "Maple Mono NF CN"
 input_borders = false
+panel_anchor_bar = "default"
 popup_borders = false
 popup_shadows = false
 show_close_buttons = false
 umbriel_audio_provider_enabled = true
 
     [shell.greeter_sync]
-    auto_sync = true
+    auto_sync = false
 
     [shell.launcher]
     categories = false
@@ -186,16 +292,33 @@ umbriel_audio_provider_enabled = true
     layout = "simple"
     sort_by_usage = false
 
+        [shell.launcher.providers.session]
+        global = true
+
+    [shell.panel]
+    control_center_placement = "floating"
+    open_near_click_control_center = true
+    polkit_placement = "attached"
+    session_placement = "floating"
+    session_position = "center"
+    wallpaper_placement = "floating"
+
+    [shell.screenshot]
+    annotate = true
+    confirm_region = true
+    skip_annotate_on_copy_save = true
+
     [shell.shadow]
     direction = "center"
 
 [theme]
 builtin = "Ayu"
-mode = "auto"
+mode = "dark"
 source = "wallpaper"
+wallpaper_scheme = "m3-content"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "gtk4", "ghostty", "luciole", "qt", "umbriel" ]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "luciole", "qt", "umbriel" ]
     community_ids = [ "codex", "zen-browser", "discord", "telegram", "steam", "fastfetch", "fzf" ]
 
 [wallpaper]
@@ -211,13 +334,16 @@ directory = "/home/nnofly/.dotfiles/walls"
     path = "/home/nnofly/.dotfiles/walls/wallhaven-w5mgxr.jpg"
 
     [[wallpaper.favorite]]
+    palette_source = "wallpaper"
     path = "/home/nnofly/.dotfiles/walls/dream.jpg"
+    theme_mode = "auto"
+    wallpaper_scheme = "m3-content"
 
     [[wallpaper.favorite]]
-    builtin_palette = "Ayu"
-    palette_source = "builtin"
+    palette_source = "wallpaper"
     path = "/home/nnofly/.dotfiles/walls/wallhaven-21y1ly.jpg"
     theme_mode = "light"
+    wallpaper_scheme = "m3-content"
 
     [[wallpaper.favorite]]
     palette_source = "wallpaper"
@@ -226,14 +352,15 @@ directory = "/home/nnofly/.dotfiles/walls"
     wallpaper_scheme = "m3-content"
 
     [[wallpaper.favorite]]
-    builtin_palette = "Ayu"
-    palette_source = "builtin"
+    palette_source = "wallpaper"
     path = "/home/nnofly/.dotfiles/walls/picture-summer.png"
-    theme_mode = "dark"
+    theme_mode = "auto"
+    wallpaper_scheme = "m3-content"
 
 [widget.bar]
 auto_size = true
 display_mode = "lyrics"
+enabled = false
 hide_when_idle = true
 hide_when_loading = true
 hide_when_no_lyrics = true
@@ -242,23 +369,31 @@ show_glyph = false
 type = "noctalia/lyrics:bar"
 
 [widget.bar_2]
+show_count = false
 type = "rylos/tailnet:bar"
+
+[widget.bar_3]
+type = "icefish/phone-connect:bar"
 
 [widget.battery]
 label_content = "time"
 
 [widget.bluetooth]
-hide_when_adapter_off = true
-peek = true
-show_label = true
+hide_when_adapter_off = false
+peek = false
+show_label = false
 
 [widget.brightness]
-peek = true
+peek = false
+show_label = false
 
 [widget.cat]
 poll_interval = 3
 show_cpu_percent = true
 type = "dotnetrob/cat:cat"
+
+[widget.clock]
+anchor = false
 
 [widget.current]
 enabled = false
@@ -268,16 +403,20 @@ type = "thaer99ob/default-apps:current"
 hide_when_no_media = true
 max_length = 354
 min_length = 128
-peek = true
+peek = false
 show_progress = true
 title_scroll = "on_hover"
 
 [widget.network]
-peek = true
+peek = false
+show_label = false
 show_vpn_label = true
 
 [widget.notifications]
 hide_when_no_unread = true
+
+[widget.ocr]
+type = "fel/ocr:ocr"
 
 [widget.printer]
 type = "andrewdems/printers:printer"
@@ -290,6 +429,11 @@ hide_passive = false
 
 [widget.volume]
 hide_label_when_muted = true
+show_label = false
 
 [widget.workspaces]
 hide_when_empty = true
+pill_scale = 0.7000000000000001
+show_icons = false
+show_labels = false
+show_tooltip = false

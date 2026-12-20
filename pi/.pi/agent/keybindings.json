@@ -18,6 +18,10 @@
   "tui.editor.undo": ["ctrl+-", "ctrl+/", "ctrl+_", "ctrl+shift+-"],
   "tui.select.up": ["up", "ctrl+p"],
   "tui.select.down": ["down", "ctrl+n"],
+  "tui.input.newLine": ["shift+enter", "alt+enter", "ctrl+j"],
+  "app.message.followUp": ["ctrl+q"],
+  "app.session.togglePath": ["alt+p"],
+  "app.session.toggleNamedFilter": ["alt+n"],
   "app.model.cycleForward": ["ctrl+shift+n"],
   "app.model.cycleBackward": ["ctrl+shift+p"]
 }

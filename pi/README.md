@@ -95,9 +95,13 @@ The extension in `.pi/agent/extensions/emacs-eat-editor.ts` adds Emacs-style edi
 | `C-y`                               | Yank the latest kill-ring entry                          |
 | `M-y`                               | Replace the preceding yank with the next kill-ring entry |
 | `M-b`, `M-f`                        | Pi's existing small-word movement                        |
-| `C-p`, `C-n`                        | Move through editor text, not prompt history             |
-| `M-p`, `M-n`                        | Browse prompt history and restore saved undo trees       |
+| `Up`/`Down`, `C-p`/`C-n`            | Move through text or recall a prompt, as in Codex        |
+| `M-p`, `M-n`                        | Browse history even with an unsent draft                 |
+| `S-Enter`, `M-Enter`, `C-j`          | Insert a newline without submitting                      |
+| `C-q`                              | Submit as a Pi follow-up (previously `M-Enter`)          |
 | `C-x m`, `C-x t`, `C-x s`, `C-x h`  | Model, thinking level, session tree, Pi hotkeys          |
+
+In `/resume`, `C-p` and `C-n` move the selection. `M-p` toggles path display and `M-n` toggles the named-only filter. If your terminal sends `S-Enter` as plain Enter, use `M-Enter` or `C-j` instead.
 
 A WORD is a non-whitespace run: `foo/bar-baz` is one WORD. WORD movement and killing cross line breaks. A collapsed paste label is indivisible. These `C-M-` bindings are WORD operations, not Emacs balanced-expression operations.
 
@@ -106,6 +110,8 @@ Undo history branches when you undo and type something different. Ordinary redo 
 Punctuation and combined-modifier shortcuts depend on terminal support. Use `C-x u/r` if undo/redo punctuation is unavailable. Legacy `C-?` can be indistinguishable from Backspace, so ordinary Backspace is never interpreted as redo. `C-M-Backspace` requires explicit Kitty/CSI-u or modifyOtherKeys reporting; ambiguous legacy Meta-Backspace sequences keep their existing small-word behavior. Russian physical-key aliases remain supported for letter commands and prefixes.
 
 ## Persistent history
+
+`Up`/`C-p` on an empty composer recalls the latest prompt with the cursor at the end. Use `Up`/`Down` or `C-p`/`C-n` at either end of an unchanged recalled prompt to continue browsing. Moving inside the prompt or editing it gives those keys back to cursor movement. Moving down past the newest prompt returns to the empty composer. `M-p`/`M-n` can also browse from a nonempty draft and return to it.
 
 Each submitted prompt has a separate undo tree. Recalling a prompt copies its tree into the draft; editing it does not modify the submitted prompt's archive. Submission starts a fresh draft tree. The current draft and its branches are restored when the same Pi session resumes. Live editor text takes priority if it differs from the saved draft.
 

@@ -4,7 +4,7 @@ import { chmod, lstat, mkdir, open, readdir, rename, unlink } from "node:fs/prom
 import { join } from "node:path";
 import { isUndoTreeData, type UndoTreeData } from "./undo-tree.ts";
 
-export type SessionPrompt = { id: string; text: string };
+export type SessionPrompt = { id: string; text: string; timestamp?: number };
 type PromptEntry = {
 	id: string;
 	text: string;
@@ -14,6 +14,7 @@ type PromptEntry = {
 	// Legacy text alignment is not proof that a particular occurrence owns a tree.
 	treeUsable?: boolean;
 	sessionEntryId?: string;
+	timestamp?: number;
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_READ_BYTES = 64 * 1024 * 1024;
@@ -28,9 +29,14 @@ function isPromptEntry(value: unknown): value is PromptEntry {
 		typeof item.inHistory === "boolean" &&
 		(item.hasTree === undefined || typeof item.hasTree === "boolean") &&
 		(item.treeUsable === undefined || typeof item.treeUsable === "boolean") &&
+		(item.timestamp === undefined || Number.isFinite(item.timestamp)) &&
 		(item.sessionEntryId === undefined ||
 			(typeof item.sessionEntryId === "string" && item.sessionEntryId.length > 0))
 	);
+}
+
+function archiveKey(sessionId: string): string {
+	return createHash("sha256").update(sessionId).digest("hex");
 }
 
 /** Private per-session files, serialized atomic writes, and one live writer per session. */
@@ -50,7 +56,7 @@ export class UndoStorage {
 
 	constructor(root: string, sessionId: string, notify: (message: string) => void) {
 		this.notify = notify;
-		this.directory = join(root, createHash("sha256").update(sessionId).digest("hex"));
+		this.directory = join(root, archiveKey(sessionId));
 	}
 
 	private warn(): void {
@@ -71,10 +77,14 @@ export class UndoStorage {
 
 	/** Read without following a symlink; never include file contents in error notifications. */
 	private async readJson(name: string): Promise<unknown | undefined> {
+		return (await UndoStorage.readPrivateJson(join(this.directory, name)))?.value;
+	}
+
+	private static async readPrivateJson(path: string): Promise<{ value: unknown; modified: number } | undefined> {
 		let handle;
 		try {
 			handle = await open(
-				join(this.directory, name),
+				path,
 				constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
 			);
 			const stat = await handle.stat();
@@ -85,7 +95,7 @@ export class UndoStorage {
 				(stat.mode & 0o077) !== 0
 			)
 				throw new Error("Unsafe archive file");
-			return JSON.parse(await handle.readFile("utf8")) as unknown;
+			return { value: JSON.parse(await handle.readFile("utf8")) as unknown, modified: stat.mtimeMs };
 		} catch (error) {
 			if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
 			throw error;
@@ -192,7 +202,7 @@ export class UndoStorage {
 	recordInput(text: string): void {
 		const trimmed = text.trim();
 		if (!trimmed) return;
-		this.entries.push({ id: randomUUID(), text: trimmed, inHistory: true, hasTree: false });
+		this.entries.push({ id: randomUUID(), text: trimmed, inHistory: true, hasTree: false, timestamp: Date.now() });
 		this.saveIndex();
 	}
 
@@ -228,7 +238,7 @@ export class UndoStorage {
 
 	archive(text: string, tree: UndoTreeData): string {
 		const id = randomUUID();
-		this.entries.push({ id, text, inHistory: false });
+		this.entries.push({ id, text, inHistory: false, timestamp: Date.now() });
 		this.unsavedTrees.set(id, structuredClone(tree));
 		const index = this.indexSnapshot();
 		this.enqueue(async () => {
@@ -259,6 +269,46 @@ export class UndoStorage {
 		return result;
 	}
 
+	/** Read saved chats' prompt ledgers as a shared text history, without opening their undo trees. */
+	async sharedHistory(sessionsRoot: string, customSessionDir?: string): Promise<string[]> {
+		const root = join(this.directory, "..");
+		const directories = async (path: string) => {
+			if (!(await lstat(path).catch(() => undefined))?.isDirectory()) return [];
+			return readdir(path, { withFileTypes: true }).catch(() => []);
+		};
+		const archiveNames = new Set((await directories(root)).filter((entry) => entry.isDirectory()).map((entry) => entry.name));
+		const defaultDirs = (await directories(sessionsRoot)).filter((entry) => entry.isDirectory());
+		const sessionDirs = new Set(defaultDirs.map((entry) => join(sessionsRoot, entry.name)));
+		if (customSessionDir) sessionDirs.add(customSessionDir);
+		const prompts: { text: string; time: number }[] = [];
+		for (const dir of sessionDirs) {
+			for (const file of await directories(dir)) {
+				const id = /_([^_]+)\.jsonl$/.exec(file.name)?.[1];
+				if (!file.isFile() || !id || !UUID.test(id)) continue;
+				const name = archiveKey(id);
+				if (!archiveNames.delete(name)) continue;
+				const directory = join(root, name);
+				if (directory === this.directory) continue;
+				try {
+					const stat = await lstat(directory);
+					if (!stat.isDirectory() || stat.uid !== process.getuid?.() || (stat.mode & 0o077) !== 0) continue;
+					const index = await UndoStorage.readPrivateJson(join(directory, "index.json"));
+					if (!index) continue;
+					const { value, modified } = index;
+					const entries = Array.isArray(value) ? value : (value as { entries?: unknown } | null)?.entries;
+					if (!Array.isArray(entries) || !entries.every(isPromptEntry)) continue;
+					const firstTimestamp = entries.find((entry) => entry.timestamp !== undefined)?.timestamp;
+					for (const entry of entries) {
+						if (entry.inHistory) prompts.push({ text: entry.text, time: entry.timestamp ?? (firstTimestamp ?? modified) });
+					}
+				} catch {
+					// An unavailable or corrupt chat does not block the rest of history.
+				}
+			}
+		}
+		return prompts.sort((a, b) => a.time - b.time).map((prompt) => prompt.text);
+	}
+
 	/** Recover only session entries not checkpointed while input capture was active.
 	 * Modern indexes never infer submission identity from model-visible text.
 	 * Legacy indexes are aligned once, with repeated-text tree lookup disabled.
@@ -268,6 +318,7 @@ export class UndoStorage {
 			.map((prompt) => ({ ...prompt, text: prompt.text.trim() }))
 			.filter((prompt) => prompt.text);
 		if (!this.legacyIndex) {
+			let changed = false;
 			for (const prompt of prompts) {
 				if (this.coveredSessionIds.has(prompt.id)) continue;
 				this.entries.push({
@@ -276,10 +327,12 @@ export class UndoStorage {
 					inHistory: true,
 					hasTree: false,
 					sessionEntryId: prompt.id,
+					timestamp: prompt.timestamp,
 				});
 				this.coveredSessionIds.add(prompt.id);
+				changed = true;
 			}
-			this.saveIndex();
+			if (changed) this.saveIndex();
 			return;
 		}
 		const byId = new Map(prompts.map((prompt, index) => [prompt.id, index]));

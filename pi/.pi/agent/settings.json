@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.9.1",
+  "lastChangelogVersion": "1.10.0",
   "theme": "dark",
   "quietStartup": true,
   "collapseChangelog": true,
@@ -14,8 +14,17 @@
       "openai-codex/gpt-6.1-sol": {
         "reserveTokens": 350000
       },
+      "openai/gpt-6.2-sol": {
+        "reserveTokens": 122000
+      },
+      "openai-codex/gpt-6.2-sol": {
+        "reserveTokens": 350000
+      },
+      "openai/gpt-6-astra": {
+        "reserveTokens": 72000
+      },
       "openai-codex/gpt-6-astra": {
-        "reserveTokens": 150000
+        "reserveTokens": 72000
       }
     }
   },
@@ -45,7 +54,7 @@
   },
   "defaultProjectTrust": "ask",
   "subagents": {
-    "defaultModel": "gpt-6.1-sol",
+    "defaultModel": "inherit",
     "agentOverrides": {
       "scout": {
         "thinking": "low",
@@ -102,7 +111,7 @@
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
-    "{\"source\":\"npm:@pi-plugins/fast-mode\",\"scope\":\"user\"}": "0.2.2"
+    "{\"source\":\"npm:@pi-plugins/fast-mode\",\"scope\":\"user\"}": "0.2.3"
   },
   "deviceId": "cf11d811-efa0-4faf-a9ab-28a3e214d84d",
   "defaultModel": "gpt-6.2-sol"
