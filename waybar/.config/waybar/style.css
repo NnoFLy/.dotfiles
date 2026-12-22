@@ -1,6 +1,6 @@
 * {
     font-family: "Maple Mono CN NF";
-    font-size: 12px;
+    font-size: 14px;
     min-height: 0;
     border: none;
     padding: 0;
@@ -13,10 +13,10 @@ window {
 }
 
 window#waybar {
+    color: #eeeae2;
     background-color: #000000;
     padding: 0;
     margin: 0;
-    color: #eeeae2;
 }
 
 .modules-left,
@@ -36,6 +36,7 @@ window#waybar {
 #bluetooth,
 #pulseaudio,
 #tray,
+#custom-power-profile,
 #backlight,
 #battery {
     background: #000000;
@@ -45,8 +46,17 @@ window#waybar {
     margin: 0 4px;
 }
 
-#tray { margin-right: 16px; }
-#network { margin-right: 16px; }
+#bluetooth,
+#network,
+#pulseaudio,
+#backlight {
+    margin: 0px;
+}
+
+#bluetooth { margin-left: 16px; }
+#pulseaudio { margin-right: 16px; }
+
+/* Colors */
 
 #network.disconnected {
     color: #e9a47d;
@@ -56,13 +66,30 @@ window#waybar {
     color: #777777;
 }
 
-/* Battery status */
-
+#cpu.warning,
+#memory.warning,
+#temperature.warning,
 #battery.warning {
     color: #eeb96f;
 }
 
+#cpu.critical,
+#memory.critical,
+#temperature.critical
 #battery.critical {
     color: #ff6961;
 }
 
+/* Power profile */
+
+#custom-power-profile.performance {
+    color: #f38ba8;
+}
+
+#custom-power-profile.balanced {
+    color: #a6e3a1;
+}
+
+#custom-power-profile.power-saver {
+    color: #89b4fa;
+}

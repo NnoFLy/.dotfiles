@@ -37,7 +37,6 @@ selected=$(
         --with-nth=-1 \
         --height=100% \
         --layout=reverse \
-        --border=rounded \
         --preview='chafa --size 100x50 --animate off {}' \
         --preview-window='right:75%:wrap'
 ) || exit 0

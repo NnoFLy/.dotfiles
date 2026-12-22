@@ -80,3 +80,15 @@ TryExec=dwl
 Type=Application
 Terminal=false
 ```
+
+** Battery
+
+```bash
+sudo pacman -S tlp tlp-pd
+
+sudo systemctl disable --now power-profiles-daemon.service
+sudo systemctl enable --now tlp.service
+
+sudo systemctl enable --now tlp.service
+sudo systemctl enable --now tlp-pd.service
+```

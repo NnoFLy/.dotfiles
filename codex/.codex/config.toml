@@ -1,5 +1,5 @@
 model = "gpt-6.2-sol"
-model_reasoning_effort = "low"
+model_reasoning_effort = "medium"
 approvals_reviewer = "user"
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
@@ -48,6 +48,9 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/home/nnofly/code/personal/Better-Launcher"]
+trust_level = "trusted"
+
+[projects."/home/nnofly/.dotfiles"]
 trust_level = "trusted"
 
 [tui]

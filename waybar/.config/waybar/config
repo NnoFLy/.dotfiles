@@ -1,4 +1,3 @@
-
 {
     "layer": "top",
     "position": "top",
@@ -9,8 +8,8 @@
     "spacing": 6,
 
     "modules-left": [
-        "cpu",
         "memory",
+        "cpu",
         "temperature",
     ],
 
@@ -24,47 +23,86 @@
         "tray",
         "bluetooth",
         "network",
-        "pulseaudio",
         "backlight",
+        "pulseaudio",
+        "custom/power-profile",
         "battery",
     ],
 
     "custom/weather": {
-        "exec": "curl -fsS 'https://wttr.in/Tuapse?format=%c+%t' || echo 'Weather unavailable'",
+        "exec": "LOCATION=$MY_LOCATION $HOME/.dotfiles/dwl/weather.sh",
+        "return-type": "json",
         "interval": 1800,
         "format": "󰖐 {}",
-        "tooltip": false
+        "tooltip": true,
+        "on-click": "true",
+        "exec-on-event": true,
     },
 
     "clock": {
         "format": "󰥔 {:%H:%M %a %d %b}",
         "tooltip": true,
-        "format-alt": "{:%A, %d %B %Y}"
+        "format-alt": "{:%A, %d %B %Y}",
+
+        "tooltip-format": "{calendar}",
+
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 3,
+            "weeks-pos": "right",
+            "on-scroll": 0.1,
+
+            "format": {
+                "months": "<span color='#cba6f7'><b>{}</b></span>",
+                "days": "<span color='#cdd6f4'>{}</span>",
+                "weeks": "<span color='#6c7086'>W{}</span>",
+                "weekdays": "<span color='#89b4fa'><b>{}</b></span>",
+                "today": "<span color='#f38ba8'><b><u>{}</u></b></span>"
+            }
+        },
+
+        "actions": {
+            "on-click-right": "mode",
+            "on-click-middle": "shift_reset",
+        }
     },
 
     "cpu": {
         "format": "󰍛 {usage}%",
-        "interval": 3,
+        "interval": 5,
+        "states": {
+            "warning": 60,
+            "critical": 90
+        },
         "tooltip": true
     },
 
     "memory": {
         "format": "󰘚 {used:0.1f}G",
-        "interval": 5,
-        "tooltip": true
+        "interval": 10,
+        "states": {
+            "warning": 75,
+            "critical": 90
+        },
+        "tooltip": true,
+        "tooltip-format": "󰘚 RAM\nUsed: {used:0.1f} / {total:0.1f} GiB ({percentage}%)\nAvailable: {avail:0.1f} GiB\n\n󰍛 SWAP\nUsed: {swapUsed:0.1f} / {swapTotal:0.1f} GiB ({swapPercentage}%)"
     },
 
     "temperature": {
         "format": "󰔏 {temperatureC}°C",
-        "critical-threshold": 80,
+        "format-warning": "󰔏 {temperatureC}°C",
         "format-critical": "󰸁 {temperatureC}°C",
-        "tooltip": true
+        "warning-threshold": 60,
+        "critical-threshold": 80,
+        "interval": 5,
+        "tooltip": true,
+        "tooltip-format": "󰔏 Temperature: {temperatureC}°C"
     },
 
     "network": {
-        "format-wifi": "󰖩 {essid}",
-        "format-ethernet": "󰈀 {ifname}",
-        "format-disconnected": "󰖪 Offline",
+        "format-wifi": "󰖩 ",
+        "format-ethernet": "󰈀 ",
+        "format-disconnected": "󰖪 ",
         "format-disabled": "󰖪 Disabled",
 
         "tooltip-format-wifi": "{essid}\nSignal: {signalStrength}%\nIP: {ipaddr}",
@@ -78,10 +116,10 @@
     },
 
     "bluetooth": {
-        "format": "󰂯 {status}",
-        "format-disabled": "󰂲 Off",
-        "format-off": "󰂲 Off",
-        "format-on": "󰂯 On",
+        "format": "󰂯 ",
+        "format-disabled": "󰂲 ",
+        "format-off": "󰂲 ",
+        "format-on": "󰂯 ",
         "format-connected": "{num_connections} 󰂱 {device_battery_percentage}%",
         "format-no-controller": "󰂲 N/A",
 
@@ -95,13 +133,13 @@
 
     "pulseaudio": {
         "format": "󰕾 {volume}%",
-        "format-muted": "󰖁 Muted",
+        "format-muted": "󰖁 ",
         "scroll-step": 1,
         "tooltip": true
     },
 
     "backlight": {
-        "format": "󰃠 {percent}%",
+        "format": "󰃠 ",
         "format-icons": [
             "󰃞",
             "󰃟",
@@ -109,6 +147,7 @@
         ],
         "scroll-step": 1,
         "tooltip": true,
+        "tooltip-format": "{icon} {percent}%",
         "on-scroll-up": "brightnessctl set +200",
         "on-scroll-down": "brightnessctl set 200-"
     },
@@ -119,21 +158,61 @@
     },
 
     "battery": {
-        "format": "{icon} {capacity}%",
-        "format-charging": "󰂄 {capacity}%",
+        "interval": 30,
+
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+
+        "format": "{icon} {time}",
+        "format-alt": "{icon} {capacity}%",
+        "format-charging": "{icon} {capacity}%",
         "format-plugged": "󰚥 {capacity}%",
-        "format-icons": [
-            "󰁺", "󰁻", "󰁼", "󰁽",
-            "󰁾", "󰁿", "󰂀", "󰂁",
-            "󰂂", "󰁹"
-        ],
-        "tooltip": true
+        "format-full": "󰂅 {capacity}%",
+
+        "format-time": "{H}h {m}m",
+
+        "format-icons": {
+            "default": [
+                "󰂎", "󰁺", "󰁻", "󰁼",
+                "󰁽", "󰁾", "󰁿", "󰂀",
+                "󰂁", "󰂂", "󰁹"
+            ],
+            "charging": [
+                "󰢟", "󰢜", "󰂆", "󰂇",
+                "󰂈", "󰢝", "󰂉", "󰢞",
+                "󰂊", "󰂋", "󰂅"
+            ]
+        },
+
+        "tooltip": true,
+        "tooltip-format": "{capacity}% · {power} W\n{timeTo}\nHealth: {health}% · Cycles: {cycles}",
+
+        "smooth-power": true,
+        "smooth-power-time-constant": 260,
+
+        "events": {
+            "on-discharging-warning": "notify-send -u normal 'Battery low' 'Battery below 30%'",
+            "on-discharging-critical": "notify-send -u critical 'Battery critical' 'Connect your charger!'",
+            "on-charging-95": "notify-send -u normal 'Battery full' 'Charging completed'"
+        }
     },
 
     "custom/wallpaper": {
         "format": "󰸉 ",
-        "tooltip": "Choose wallpaper",
+        "tooltip-format": "Choose wallpaper",
         "on-click": "$HOME/.dotfiles/dwl/wall-pick-ui.sh"
+    },
+
+    "custom/power-profile": {
+        "exec": "$HOME/.dotfiles/dwl/power-control.sh",
+        "return-type": "json",
+        "format": "{text}",
+        "signal": 8,
+        "exec-on-event": false,
+        "on-click": "$HOME/.dotfiles/dwl/power-control.sh cycle",
+        "tooltip": true
     },
 }
 
